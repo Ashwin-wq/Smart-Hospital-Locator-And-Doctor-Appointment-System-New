@@ -13,7 +13,7 @@ const Index = () => {
       <footer className="py-10 border-t border-border bg-muted/20">
         <div className="container mx-auto px-4 text-center">
           <p className="text-sm text-muted-foreground">
-            © 2026 Healthify. Bridging healthcare access for all.
+            © 2026 CareRoute. Bridging healthcare access for all.
           </p>
         </div>
       </footer>

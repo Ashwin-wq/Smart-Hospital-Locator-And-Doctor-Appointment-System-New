@@ -22,8 +22,8 @@ const features = [
   },
   {
     icon: AlertTriangle,
-    title: "24/7 Emergency Care",
-    description: "One-tap SOS button to navigate to the nearest emergency response unit for immediate help.",
+    title: "24/7 Immediate Care",
+    description: "One-tap button to navigate to the nearest medical response unit for immediate help.",
     color: "text-red-500",
     bg: "bg-red-50",
   },
@@ -44,7 +44,7 @@ const features = [
   {
     icon: MapPin,
     title: "Smart Navigation",
-    description: "Get precise GPS directions to any hospital or clinic within the Healthify network.",
+    description: "Get precise GPS directions to any hospital or clinic within the CareRoute network.",
     color: "text-cyan-500",
     bg: "bg-cyan-50",
   },
@@ -81,7 +81,7 @@ const FeaturesSection = () => {
             Everything you need for <span className="text-gradient">Better Health</span>
           </h2>
           <p className="text-muted-foreground text-lg">
-            Healthify provides comprehensive tools to bridge the gap in healthcare access, 
+            CareRoute provides comprehensive tools to bridge the gap in healthcare access, 
             ensuring quality care is available to everyone, everywhere.
           </p>
         </div>

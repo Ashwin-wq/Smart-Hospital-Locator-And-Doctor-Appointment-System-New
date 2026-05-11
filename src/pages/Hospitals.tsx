@@ -86,11 +86,7 @@ const Hospitals = () => {
                         <h3 className="font-semibold text-foreground text-lg">
                           {hospital.name}
                         </h3>
-                        {hospital.is_emergency && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-emergency/10 text-emergency font-medium">
-                            Emergency
-                          </span>
-                        )}
+
                       </div>
                       <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5" /> {hospital.address}

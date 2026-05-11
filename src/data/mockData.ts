@@ -45,8 +45,8 @@ export const specialties: Specialty[] = [
 export const hospitals: Hospital[] = [
   {
     hos_id: 1,
-    name: "Healthify Medical Center",
-    address: "Healthify Park, Kattankulathur, Tamil Nadu",
+    name: "CareRoute Medical Center",
+    address: "CareRoute Park, Kattankulathur, Tamil Nadu",
     phone: "+91 44 2745 5000",
     latitude: 12.8231,
     longitude: 80.0442,
@@ -132,7 +132,7 @@ export const doctors: Doctor[] = [
   {
     doc_id: 1,
     name: "Dr. Anitha Rajan",
-    email: "anitha@healthify.com",
+    email: "anitha@careroute.com",
     phone: "+91 98765 43210",
     specialty: "Cardiology",
     rating: 4.8,
@@ -162,7 +162,7 @@ export const doctors: Doctor[] = [
   {
     doc_id: 4,
     name: "Dr. Suresh Kumar",
-    email: "suresh@healthify.com",
+    email: "suresh@careroute.com",
     phone: "+91 98765 43213",
     specialty: "Pediatrics",
     rating: 4.6,

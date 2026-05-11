@@ -44,8 +44,8 @@ const HeroSection = () => {
         )
         .fromTo(
           mapRef.current,
-          { x: 60, opacity: 0 },
-          { x: 0, opacity: 1, duration: 1 },
+          { y: 60, opacity: 0 },
+          { y: 0, opacity: 1, duration: 1 },
           "-=1",
         );
     }, heroRef);
@@ -71,10 +71,10 @@ const HeroSection = () => {
       <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Left: Content */}
-          <div className="space-y-8">
-            <div>
+        <div className="flex flex-col items-center gap-16 max-w-5xl mx-auto">
+          {/* Top: Content */}
+          <div className="flex flex-col items-center text-center space-y-8 w-full max-w-3xl">
+            <div className="flex flex-col items-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
                 <span className="w-2 h-2 bg-success rounded-full animate-pulse" />
                 Smart Healthcare for Everyone
@@ -91,15 +91,13 @@ const HeroSection = () => {
 
               <p
                 ref={subtitleRef}
-                className="mt-6 text-lg text-muted-foreground max-w-lg leading-relaxed opacity-0"
+                className="mt-6 text-lg text-muted-foreground max-w-2xl leading-relaxed opacity-0 mx-auto"
               >
-                Bridging healthcare access inequality for rural and semi-urban
-                areas. Find hospitals, book appointments, and get emergency care
-                — all in one platform.
+                Bridging healthcare access inequality for urban areas. Find hospitals, book appointments, and get healthcare services — all in one platform.
               </p>
             </div>
 
-            <div ref={ctaRef} className="flex flex-wrap gap-4 opacity-0">
+            <div ref={ctaRef} className="flex flex-wrap justify-center gap-4 opacity-0">
               <Link to="/hospitals">
                 <Button
                   size="lg"
@@ -109,21 +107,12 @@ const HeroSection = () => {
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
-              <Link to="/emergency">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-emergency text-emergency hover:bg-emergency hover:text-emergency-foreground text-base px-8 h-12 font-semibold transition-all"
-                >
-                  🆘 Emergency
-                </Button>
-              </Link>
             </div>
 
             {/* Stats Cards */}
             <div
               ref={cardsRef}
-              className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4"
+              className="grid grid-cols-2 sm:grid-cols-4 w-full gap-4 pt-4"
             >
               {stats.map((stat) => (
                 <div
@@ -142,25 +131,20 @@ const HeroSection = () => {
             </div>
           </div>
 
-          {/* Right: Map */}
-          <div ref={mapRef} className="opacity-0 lg:sticky lg:top-28">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 mb-2">
+          {/* Bottom: Map */}
+          <div ref={mapRef} className="w-full opacity-0">
+            <div className="space-y-3 flex flex-col items-center">
+              <div className="flex items-center justify-center gap-2 mb-2">
                 <MapPin className="w-5 h-5 text-primary" />
                 <h3 className="text-sm font-semibold text-foreground">
                   Your Real-Time Location
                 </h3>
                 <span className="w-2 h-2 bg-success rounded-full animate-pulse" />
               </div>
-              <LocationMap className="h-[420px] lg:h-[480px]" />
-              <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <span
-                    className="w-3 h-3 rounded-full"
-                    style={{ background: "hsl(0, 80%, 50%)" }}
-                  />
-                  Emergency
-                </span>
+              <div className="w-full">
+                <LocationMap className="h-[420px] lg:h-[480px] w-full" />
+              </div>
+              <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground mt-2">
                 <span className="flex items-center gap-1">
                   <span
                     className="w-3 h-3 rounded-full"

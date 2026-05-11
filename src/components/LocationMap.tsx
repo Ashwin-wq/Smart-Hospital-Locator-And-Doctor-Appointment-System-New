@@ -157,7 +157,7 @@ const LocationMap = ({
                       className="text-xs mt-1 font-medium"
                       style={{ color: "hsl(0, 80%, 50%)" }}
                     >
-                      🚨 Emergency: {hospital.emergency_beds} beds available
+                      🚨 Critical Care: {hospital.emergency_beds} beds available
                     </p>
                   )}
                   <p className="text-xs mt-1 text-gray-600">

@@ -15,8 +15,8 @@ const Hospitals = () => {
   );
   const ref = useRef<HTMLDivElement>(null);
 
-  const lat = latitude ?? 12.8231;
-  const lng = longitude ?? 80.0442;
+  const lat = latitude ?? 12.9249; // Tambaram fallback
+  const lng = longitude ?? 80.1000;
 
   const sortedHospitals = hospitals
     .map((h) => ({
@@ -26,6 +26,10 @@ const Hospitals = () => {
     .sort((a, b) => {
       if (sortBy === "distance") return a.distance - b.distance;
       if (sortBy === "rating") return b.rating - a.rating;
+      if (sortBy === "price") {
+        const getPrice = (p: string) => parseInt(p.split(" - ")[0].replace("₹", ""));
+        return getPrice(a.price_range) - getPrice(b.price_range);
+      }
       return 0;
     });
 

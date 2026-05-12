@@ -1,26 +1,36 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Phone, Heart } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAppContext } from "@/lib/store";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { patient, logout } = useAppContext();
 
   const links = [
-    { to: "/", label: "Home" },
+    { to: "/patient/home", label: "Home" },
     { to: "/hospitals", label: "Hospitals" },
     { to: "/doctors", label: "Doctors" },
-    { to: "/appointments", label: "Appointments" },
   ];
+
+  if (patient) {
+    links.push({ to: "/appointments", label: "Book Appointment" });
+    links.push({ to: "/patient/dashboard", label: "Dashboard" });
+  }
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-b border-border/50">
-
-
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2">
+          <Link to={patient ? "/patient/home" : "/"} className="flex items-center gap-2">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden border border-border/50">
               <img src="/logo.png" alt="CareRoute Logo" className="w-full h-full object-cover" />
             </div>
@@ -51,7 +61,19 @@ const Navbar = () => {
             ))}
           </div>
 
-
+          <div className="hidden md:flex items-center gap-4">
+            {patient ? (
+              <Button onClick={handleLogout} variant="outline" className="border-border hover:bg-muted">
+                Log Out
+              </Button>
+            ) : (
+              <Link to="/patient/login">
+                <Button className="hero-gradient text-primary-foreground border-0">
+                  Patient Login
+                </Button>
+              </Link>
+            )}
+          </div>
 
           {/* Mobile toggle */}
           <button
@@ -64,9 +86,9 @@ const Navbar = () => {
 
         {/* Mobile Nav */}
         {isOpen && (
-          <div className="md:hidden py-4 border-t border-border/50 animate-fade-in">
+          <div className="md:hidden py-4 border-t border-border/50 animate-fade-in flex flex-col gap-2">
             {links.map((link) => (
-              <Link
+               <Link
                 key={link.to}
                 to={link.to}
                 onClick={() => setIsOpen(false)}
@@ -79,7 +101,20 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
-
+            
+            <div className="mt-4 pt-4 border-t border-border/50 px-4">
+              {patient ? (
+                <Button onClick={() => { handleLogout(); setIsOpen(false); }} className="w-full" variant="outline">
+                  Log Out
+                </Button>
+              ) : (
+                <Link to="/patient/login" onClick={() => setIsOpen(false)}>
+                  <Button className="w-full hero-gradient text-primary-foreground border-0">
+                    Patient Login
+                  </Button>
+                </Link>
+              )}
+            </div>
           </div>
         )}
       </div>

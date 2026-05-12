@@ -66,8 +66,8 @@ const LocationMap = ({
 }: LocationMapProps) => {
   const { latitude, longitude, error, loading } = useGeolocation();
 
-  const defaultLat = 12.8231;
-  const defaultLng = 80.0442;
+  const defaultLat = 12.9249;
+  const defaultLng = 80.1000;
   const lat = latitude ?? defaultLat;
   const lng = longitude ?? defaultLng;
 

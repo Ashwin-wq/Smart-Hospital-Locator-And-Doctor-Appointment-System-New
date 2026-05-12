@@ -1,40 +1,51 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Navbar from "@/components/Navbar";
-import { doctors, hospitals } from "@/data/mockData";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, User, CheckCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useAppContext } from "@/lib/store";
+import { hospitals } from "@/data/mockData";
 
 const Appointments = () => {
   const [searchParams] = useSearchParams();
-  const doctorId = searchParams.get("doctor");
-  const selectedDoc = doctorId
-    ? doctors.find((d) => d.doc_id === Number(doctorId))
-    : null;
+  const doctorIdParam = searchParams.get("doctor");
+  
+  const { doctors, appointments, bookAppointment, patient } = useAppContext();
+  const navigate = useNavigate();
 
-  const [selectedDoctor, setSelectedDoctor] = useState(
-    selectedDoc?.doc_id ?? 0,
+  const [selectedDoctor, setSelectedDoctor] = useState<number>(
+    doctorIdParam ? Number(doctorIdParam) : 0
   );
   const [selectedSlot, setSelectedSlot] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
-  const [patientName, setPatientName] = useState("");
-  const [patientPhone, setPatientPhone] = useState("");
   const [booked, setBooked] = useState(false);
 
   const doctor = doctors.find((d) => d.doc_id === selectedDoctor);
   const hospitalName = doctor
-    ? hospitals.find((h) => h.hos_id === doctor.hospital_ids[0])?.name
+    ? hospitals.find((h) => h.hos_id === (doctor.hospital_ids || [])[0])?.name
     : "";
 
+  // Filter out slots that are already booked for this doctor on this date
+  const availableSlots = useMemo(() => {
+    if (!doctor || !selectedDate) return [];
+    
+    // Find appointments for this doctor on this date
+    const bookedSlots = appointments
+      .filter(a => a.doctorId === doctor.doc_id && a.date === selectedDate && a.status === "Booked")
+      .map(a => a.slot);
+      
+    // Return only slots that aren't booked
+    return (doctor.available_slots || []).filter(slot => !bookedSlots.includes(slot));
+  }, [doctor, selectedDate, appointments]);
+
   const handleBook = () => {
-    if (
-      !selectedDoctor ||
-      !selectedSlot ||
-      !selectedDate ||
-      !patientName.trim() ||
-      !patientPhone.trim()
-    ) {
+    if (!patient) {
+      toast({ title: "Please Login", description: "You must be logged in to book an appointment.", variant: "destructive" });
+      navigate("/patient/login");
+      return;
+    }
+    if (!selectedDoctor || !selectedSlot || !selectedDate) {
       toast({
         title: "Missing Info",
         description: "Please fill all fields",
@@ -42,11 +53,24 @@ const Appointments = () => {
       });
       return;
     }
-    setBooked(true);
-    toast({
-      title: "Appointment Booked! ✅",
-      description: `With ${doctor?.name} on ${selectedDate} at ${selectedSlot}`,
+    
+    // Check if slot got booked just now by another session (simulation)
+    const isBooked = appointments.some(a => a.doctorId === selectedDoctor && a.date === selectedDate && a.slot === selectedSlot && a.status === "Booked");
+    if (isBooked) {
+      toast({ title: "Slot Unavailable", description: "This slot was just booked by someone else. Please choose another slot.", variant: "destructive" });
+      setSelectedSlot("");
+      return;
+    }
+
+    bookAppointment({
+      patientId: patient.id,
+      doctorId: selectedDoctor,
+      hospitalId: (doctor!.hospital_ids || [])[0] || 0,
+      date: selectedDate,
+      slot: selectedSlot
     });
+    
+    setBooked(true);
   };
 
   if (booked) {
@@ -66,14 +90,22 @@ const Appointments = () => {
               .
             </p>
             <p className="text-sm text-muted-foreground mt-4">
-              A confirmation will be sent to your phone number.
+              You can view and manage this appointment in your Dashboard.
             </p>
-            <Button
-              onClick={() => setBooked(false)}
-              className="mt-6 hero-gradient text-primary-foreground border-0"
-            >
-              Book Another
-            </Button>
+            <div className="mt-6 flex flex-col gap-3">
+              <Button
+                onClick={() => navigate("/patient/dashboard")}
+                className="hero-gradient text-primary-foreground border-0"
+              >
+                Go to Dashboard
+              </Button>
+              <Button
+                onClick={() => { setBooked(false); setSelectedSlot(""); }}
+                variant="outline"
+              >
+                Book Another
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -123,60 +155,46 @@ const Appointments = () => {
               <input
                 type="date"
                 value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => {
+                  setSelectedDate(e.target.value);
+                  setSelectedSlot(""); // reset slot when date changes
+                }}
                 min={new Date().toISOString().split("T")[0]}
                 className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:ring-2 focus:ring-primary/30 outline-none"
               />
             </div>
 
             {/* Time Slots */}
-            {doctor && (
+            {doctor && selectedDate && (
               <div className="glass-card p-5">
                 <label className="text-sm font-medium text-foreground flex items-center gap-2 mb-3">
-                  <Clock className="w-4 h-4 text-primary" /> Available Slots
+                  <Clock className="w-4 h-4 text-primary" /> Available Slots for {selectedDate}
                 </label>
-                <div className="flex flex-wrap gap-2">
-                  {doctor.available_slots.map((slot) => (
-                    <button
-                      key={slot}
-                      onClick={() => setSelectedSlot(slot)}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                        selectedSlot === slot
-                          ? "hero-gradient text-primary-foreground shadow-glow"
-                          : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary"
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  ))}
-                </div>
+                {availableSlots.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {availableSlots.map((slot) => (
+                      <button
+                        key={slot}
+                        onClick={() => setSelectedSlot(slot)}
+                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                          selectedSlot === slot
+                            ? "hero-gradient text-primary-foreground shadow-glow"
+                            : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-destructive">No slots available for this date. Please select another date.</p>
+                )}
               </div>
             )}
 
-            {/* Patient Info */}
-            <div className="glass-card p-5 space-y-4">
-              <label className="text-sm font-medium text-foreground">
-                Patient Details
-              </label>
-              <input
-                type="text"
-                placeholder="Full Name"
-                value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:ring-2 focus:ring-primary/30 outline-none"
-              />
-              <input
-                type="tel"
-                placeholder="Phone Number"
-                value={patientPhone}
-                onChange={(e) => setPatientPhone(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:ring-2 focus:ring-primary/30 outline-none"
-              />
-            </div>
-
             {/* Summary */}
             {doctor && selectedSlot && selectedDate && (
-              <div className="glass-card p-5 border-l-4 border-l-primary">
+              <div className="glass-card p-5 border-l-4 border-l-primary animate-fade-in">
                 <p className="text-sm font-medium text-foreground">
                   Appointment Summary
                 </p>
@@ -193,6 +211,7 @@ const Appointments = () => {
               onClick={handleBook}
               size="lg"
               className="w-full hero-gradient text-primary-foreground border-0 h-12 text-base font-semibold"
+              disabled={!selectedDoctor || !selectedDate || !selectedSlot}
             >
               Confirm Appointment
             </Button>

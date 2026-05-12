@@ -109,19 +109,19 @@ const Doctors = () => {
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Building2 className="w-4 h-4" />
                     <span className="truncate">
-                      {getHospitalNames(doc.hospital_ids)}
+                      {getHospitalNames(doc.hospital_ids || [])}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Clock className="w-4 h-4" />
                     <span>
-                      {doc.available_slots.length} slots available today
+                      {(doc.available_slots || []).length} slots available today
                     </span>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5 mb-4">
-                  {doc.available_slots.slice(0, 4).map((slot) => (
+                  {(doc.available_slots || []).slice(0, 4).map((slot) => (
                     <span
                       key={slot}
                       className="text-xs px-2 py-1 rounded-md bg-primary/10 text-primary font-medium"
@@ -129,9 +129,9 @@ const Doctors = () => {
                       {slot}
                     </span>
                   ))}
-                  {doc.available_slots.length > 4 && (
+                  {(doc.available_slots || []).length > 4 && (
                     <span className="text-xs px-2 py-1 text-muted-foreground">
-                      +{doc.available_slots.length - 4} more
+                      +{(doc.available_slots || []).length - 4} more
                     </span>
                   )}
                 </div>
